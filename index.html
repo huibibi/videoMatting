@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TensorFlow.js + MediaPipe 全身扣像 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">TensorFlow.js + MediaPipe</p>
+        <h1>bblab</h1>
+        <p class="intro">
+          当前版本改为使用 MediaPipe BlazePose GHUM 的分割输出，更适合 yoga、fitness、dance 这类完整身体视频。
+          你可以先看掩码预览确认是否检出人体，再生成纯黑背景的人体扣像视频。
+        </p>
+      </div>
+
+      <div class="panel controls">
+        <label class="file-picker">
+          <span>导入视频</span>
+          <input id="videoInput" type="file" accept="video/*" />
+        </label>
+
+        <div class="control-row">
+          <button id="processButton" class="accent" disabled>生成扣像视频</button>
+          <button id="togglePlaybackButton" disabled>播放原视频</button>
+        </div>
+
+        <div class="control-row">
+          <label class="swatch">
+            <span>背景颜色</span>
+            <input id="backgroundColor" type="color" value="#000000" />
+          </label>
+          <label class="range">
+            <span>边缘柔化</span>
+            <input id="edgeBlur" type="range" min="0" max="24" value="6" />
+          </label>
+        </div>
+
+        <div class="control-row">
+          <label class="range">
+            <span>分割阈值</span>
+            <input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.2" />
+          </label>
+          <label class="range mode-select">
+            <span>预览模式</span>
+            <select id="previewMode">
+              <option value="matte">黑底扣像</option>
+              <option value="mask">掩码预览</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="status" class="status">等待加载模型...</p>
+        <p id="diagnostic" class="diagnostic">识别诊断：等待视频载入</p>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="panel stage">
+        <div class="stage-head">
+          <h2>实时预览</h2>
+          <p>左下角显示原始视频，主画面可切换黑底扣像和掩码</p>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="outputCanvas"></canvas>
+          <video id="sourcePreview" muted playsinline></video>
+        </div>
+      </article>
+
+      <article class="panel results">
+        <div class="stage-head">
+          <h2>导出结果</h2>
+          <p>处理完成后可直接在这里回放</p>
+        </div>
+        <video id="resultVideo" controls playsinline></video>
+        <a id="downloadLink" class="download disabled" aria-disabled="true">下载处理后的视频</a>
+      </article>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.22.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-cpu@4.22.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
